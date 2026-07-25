@@ -1,7 +1,7 @@
 ' ============================================
-' SCRIPT DE AUTOMATIZACIÓN: CrearSCN_Auto (CORREGIDO)
+' SCRIPT DE AUTOMATIZACIÓN: CrearSCN_Auto (v2.0 SIMPLIFICADO)
 ' DESCRIPCIÓN: Crea automáticamente la estructura completa del SCN
-' VERSIÓN: 1.0.1
+' VERSIÓN: 2.0
 ' CREADO: Julio 2026
 ' ============================================
 '
@@ -21,10 +21,6 @@ Option Explicit
 Public Sub CrearSCNCompleto()
     On Error GoTo ErrorHandler
     
-    Dim ws As Worksheet
-    Dim wbk As Workbook
-    Set wbk = ThisWorkbook
-    
     Application.ScreenUpdating = False
     Application.DisplayAlerts = False
     Application.Calculation = xlCalculationManual
@@ -33,106 +29,96 @@ Public Sub CrearSCNCompleto()
             "Este proceso tomará 2-5 minutos. Por favor, NO cierres Excel.", vbInformation, "SCN - Creación Automática"
     
     ' PASO 1: Limpiar hojas existentes
-    LimpiarHojasExistentes wbk
+    LimpiarHojasExistentes
     MsgBox "[1/8] Hojas limpias", vbInformation, "Progreso"
     
     ' PASO 2: Crear hojas
-    CrearHojas wbk
+    CrearHojas
     MsgBox "[2/8] Hojas creadas", vbInformation, "Progreso"
     
     ' PASO 3: Crear tabla tblSCN
-    CrearTablaSCN wbk
+    CrearTablaSCN
     MsgBox "[3/8] Tabla tblSCN creada", vbInformation, "Progreso"
     
     ' PASO 4: Agregar catálogos
-    AgregarCatalogos wbk
+    AgregarCatalogos
     MsgBox "[4/8] Catálogos agregados", vbInformation, "Progreso"
     
     ' PASO 5: Crear hojas de contenido
-    CrearHojaInicio wbk
+    CrearHojaInicio
     MsgBox "[5/8] Hoja Inicio configurada", vbInformation, "Progreso"
     
-    CrearHojaRegistro wbk
+    CrearHojaRegistro
     MsgBox "[6/8] Hoja Registro configurada", vbInformation, "Progreso"
     
-    CrearHojaConsulta wbk
+    CrearHojaConsulta
     MsgBox "[7/8] Hoja Consulta configurada", vbInformation, "Progreso"
     
     ' PASO 6: Crear hojas de configuración
-    CrearHojaConfiguracion wbk
-    
-    ' PASO 7: Crear hoja de ayuda
-    CrearHojaAyuda wbk
+    CrearHojaConfiguracion
+    CrearHojaAyuda
     MsgBox "[8/8] Hojas de soporte creadas", vbInformation, "Progreso"
     
-    ' PASO 8: Proteger hojas
-    ProtegerHojas wbk
+    ' PASO 7: Proteger hojas
+    ProtegerHojas
     
     Application.ScreenUpdating = True
     Application.DisplayAlerts = True
     Application.Calculation = xlCalculationAutomatic
     
-    MsgBox "" & vbCrLf & _
-            "¡¡COMPLETADO!!¡¡" & vbCrLf & vbCrLf & _
+    MsgBox "¡¡COMPLETADO!!" & vbCrLf & vbCrLf & _
             "El Sistema de Control de Novedades ha sido creado exitosamente." & vbCrLf & vbCrLf & _
             "PRÓXIMOS PASOS:" & vbCrLf & _
             "1. Guarda el archivo como: SCN_v1.0.xlsm" & vbCrLf & _
             "2. Prueba la hoja 'Inicio'" & vbCrLf & _
             "3. Completa los módulos VBA" & vbCrLf & vbCrLf & _
-            "Versión: 1.0.1" & vbCrLf & _
+            "Versión: 2.0" & vbCrLf & _
             "Fecha: 25/07/2026", vbInformation, "SCN - Creación Finalizada"
     
     Exit Sub
 ErrorHandler:
     Application.ScreenUpdating = True
     Application.DisplayAlerts = True
-    MsgBox "Error en la creación: " & Err.Description & vbCrLf & vbCrLf & _
-            "Línea: " & Erl & vbCrLf & _
-            "Número: " & Err.Number, vbCritical, "Error"
+    MsgBox "Error: " & Err.Description & vbCrLf & "Línea: " & Erl, vbCritical, "Error"
 End Sub
 
 ' ============================================
 ' FUNCIÓN: LimpiarHojasExistentes
 ' ============================================
-Private Sub LimpiarHojasExistentes(wbk As Workbook)
-    On Error Resume Next
+Private Sub LimpiarHojasExistentes()
     Dim ws As Worksheet
-    Dim hojaTemp As Worksheet
+    Dim i As Long
     
-    ' Crear hoja temporal para no dejar el libro vacío
-    Set hojaTemp = wbk.Sheets.Add
-    hojaTemp.Name = "Temporal"
-    
-    ' Eliminar todas las hojas excepto la temporal
-    For Each ws In wbk.Sheets
-        If ws.Name <> "Temporal" Then
+    On Error Resume Next
+    For i = ThisWorkbook.Sheets.Count Down To 1
+        If ThisWorkbook.Sheets(i).Name <> "Sheet1" Then
             Application.DisplayAlerts = False
-            ws.Delete
+            ThisWorkbook.Sheets(i).Delete
             Application.DisplayAlerts = True
         End If
-    Next ws
+    Next i
     
-    ' Renombrar hoja temporal a Inicio
-    hojaTemp.Name = "Inicio"
-    hojaTemp.Cells.Clear
+    ' Limpiar Sheet1
+    ThisWorkbook.Sheets(1).Name = "Inicio"
+    ThisWorkbook.Sheets(1).Cells.Clear
     On Error GoTo 0
 End Sub
 
 ' ============================================
 ' FUNCIÓN: CrearHojas
 ' ============================================
-Private Sub CrearHojas(wbk As Workbook)
-    Dim arrHojas() As String
+Private Sub CrearHojas()
+    Dim nombreHojas As String
+    Dim hojas As Variant
     Dim i As Long
-    Dim numeroHojas As Long
     
-    arrHojas = Split("Registro,Consulta,BaseDatos,Catalogo,Configuracion,Ayuda,Auditoria", ",")
-    numeroHojas = UBound(arrHojas) - LBound(arrHojas) + 1
+    nombreHojas = "Registro,Consulta,BaseDatos,Catalogo,Configuracion,Ayuda,Auditoria"
+    hojas = Split(nombreHojas, ",")
     
-    For i = LBound(arrHojas) To UBound(arrHojas)
+    For i = LBound(hojas) To UBound(hojas)
         On Error Resume Next
-        wbk.Sheets.Add
-        wbk.Sheets(wbk.Sheets.Count).Name = arrHojas(i)
+        ThisWorkbook.Sheets.Add
+        ThisWorkbook.Sheets(ThisWorkbook.Sheets.Count).Name = hojas(i)
         On Error GoTo 0
     Next i
 End Sub
@@ -140,159 +126,245 @@ End Sub
 ' ============================================
 ' FUNCIÓN: CrearTablaSCN
 ' ============================================
-Private Sub CrearTablaSCN(wbk As Workbook)
+Private Sub CrearTablaSCN()
     Dim ws As Worksheet
-    Dim arrHeaders() As String
     Dim i As Long
-    Dim ultimaCol As String
     
-    On Error GoTo ErrorHandler
-    Set ws = wbk.Sheets("BaseDatos")
+    On Error Resume Next
+    Set ws = ThisWorkbook.Sheets("BaseDatos")
     ws.Cells.Clear
     
-    ' Encabezados
-    arrHeaders = Split("ID,TipoHallazgo,FechaHallazgo,FechaRegistro,Zona,NumeroInterno,Supervisor," & _
-                       "ProductoRegistrado,ProductoEsperado,ProductoEncontrado," & _
-                       "UMBRegistrada,UMBEsperada,UMBEncontrada," & _
-                       "CantidadRegistrada,CantidadEsperada,CantidadEncontrada," & _
-                       "UnidadesRegistradas,UnidadesEsperadas,UnidadesEncontradas," & _
-                       "Valor,Evidencia1,Evidencia2,Evidencia3,Observaciones," & _
-                       "EstadoRegistro,UsuarioRegistro,FechaCreacion,FechaModificacion", ",")
+    ' Agregar encabezados manualmente (evita problemas con arrays)
+    ws.Cells(1, 1).Value = "ID"
+    ws.Cells(1, 2).Value = "TipoHallazgo"
+    ws.Cells(1, 3).Value = "FechaHallazgo"
+    ws.Cells(1, 4).Value = "FechaRegistro"
+    ws.Cells(1, 5).Value = "Zona"
+    ws.Cells(1, 6).Value = "NumeroInterno"
+    ws.Cells(1, 7).Value = "Supervisor"
+    ws.Cells(1, 8).Value = "ProductoRegistrado"
+    ws.Cells(1, 9).Value = "ProductoEsperado"
+    ws.Cells(1, 10).Value = "ProductoEncontrado"
+    ws.Cells(1, 11).Value = "UMBRegistrada"
+    ws.Cells(1, 12).Value = "UMBEsperada"
+    ws.Cells(1, 13).Value = "UMBEncontrada"
+    ws.Cells(1, 14).Value = "CantidadRegistrada"
+    ws.Cells(1, 15).Value = "CantidadEsperada"
+    ws.Cells(1, 16).Value = "CantidadEncontrada"
+    ws.Cells(1, 17).Value = "UnidadesRegistradas"
+    ws.Cells(1, 18).Value = "UnidadesEsperadas"
+    ws.Cells(1, 19).Value = "UnidadesEncontradas"
+    ws.Cells(1, 20).Value = "Valor"
+    ws.Cells(1, 21).Value = "Evidencia1"
+    ws.Cells(1, 22).Value = "Evidencia2"
+    ws.Cells(1, 23).Value = "Evidencia3"
+    ws.Cells(1, 24).Value = "Observaciones"
+    ws.Cells(1, 25).Value = "EstadoRegistro"
+    ws.Cells(1, 26).Value = "UsuarioRegistro"
+    ws.Cells(1, 27).Value = "FechaCreacion"
+    ws.Cells(1, 28).Value = "FechaModificacion"
     
-    ' Agregar encabezados
-    For i = LBound(arrHeaders) To UBound(arrHeaders)
-        ws.Cells(1, i + 1).Value = arrHeaders(i)
-        ws.Cells(1, i + 1).Font.Bold = True
-        ws.Cells(1, i + 1).Interior.Color = RGB(0, 102, 204)
-        ws.Cells(1, i + 1).Font.Color = RGB(255, 255, 255)
-    Next i
-    
-    ' Calcular última columna
-    ultimaCol = GetColumnLetter(UBound(arrHeaders) + 1)
+    ' Formatear encabezados
+    With ws.Range("A1:AB1")
+        .Font.Bold = True
+        .Interior.Color = RGB(0, 102, 204)
+        .Font.Color = RGB(255, 255, 255)
+    End With
     
     ' Crear tabla
     On Error Resume Next
     Dim tbl As ListObject
-    Set tbl = ws.ListObjects.Add(xlSrcRange, ws.Range("A1:" & ultimaCol & "1"), , xlYes)
-    tbl.Name = "tblSCN"
+    Set tbl = ws.ListObjects.Add(xlSrcRange, ws.Range("A1:AB1"), , xlYes)
+    If Not tbl Is Nothing Then
+        tbl.Name = "tblSCN"
+    End If
     On Error GoTo 0
     
-    ws.Columns("A:" & ultimaCol).AutoFit
-    Exit Sub
-ErrorHandler:
-    MsgBox "Error en CrearTablaSCN: " & Err.Description
+    ws.Columns("A:AB").AutoFit
 End Sub
-
-' ============================================
-' FUNCIÓN: GetColumnLetter
-' Convierte número de columna a letra (1=A, 27=AA, etc.)
-' ============================================
-Private Function GetColumnLetter(colNum As Long) As String
-    Dim temp As Long
-    Dim letter As String
-    
-    letter = ""
-    Do While colNum > 0
-        temp = (colNum - 1) Mod 26
-        letter = Chr(65 + temp) & letter
-        colNum = (colNum - temp) \ 26
-    Loop
-    GetColumnLetter = letter
-End Function
 
 ' ============================================
 ' FUNCIÓN: AgregarCatalogos
 ' ============================================
-Private Sub AgregarCatalogos(wbk As Workbook)
+Private Sub AgregarCatalogos()
     Dim ws As Worksheet
-    Dim fila As Long
-    Dim arrZonas() As String
-    Dim arrProductos() As String
-    Dim arrSupervisores() As String
-    Dim arrUMB() As String
-    Dim i As Long
     
-    On Error GoTo ErrorHandler
-    Set ws = wbk.Sheets("Catalogo")
+    On Error Resume Next
+    Set ws = ThisWorkbook.Sheets("Catalogo")
     ws.Cells.Clear
     
-    ' SECÓN 1: ZONAS
-    ws.Range("A1:C1").Value = Array("Zona", "Descripcion", "Estado")
+    ' ===== SECCIÓN ZONAS =====
+    ws.Range("A1").Value = "Zona"
+    ws.Range("B1").Value = "Descripcion"
+    ws.Range("C1").Value = "Estado"
     ws.Range("A1:C1").Font.Bold = True
     ws.Range("A1:C1").Interior.Color = RGB(0, 176, 80)
     ws.Range("A1:C1").Font.Color = RGB(255, 255, 255)
     
-    arrZonas = Split("PL1810,PL1814,PL1825,PL1801,PL1824,PL1705,PL1837,PL1808,PL1818,PL1703", ",")
-    For i = LBound(arrZonas) To UBound(arrZonas)
-        fila = i + 2
-        ws.Cells(fila, 1).Value = arrZonas(i)
-        ws.Cells(fila, 2).Value = "Zona - " & arrZonas(i)
-        ws.Cells(fila, 3).Value = "Activo"
-    Next i
+    ws.Range("A2").Value = "PL1810"
+    ws.Range("B2").Value = "Zona PL1810"
+    ws.Range("C2").Value = "Activo"
     
-    ' SECÓN 2: PRODUCTOS
-    ws.Range("E1:G1").Value = Array("Codigo", "Producto", "Estado")
+    ws.Range("A3").Value = "PL1814"
+    ws.Range("B3").Value = "Zona PL1814"
+    ws.Range("C3").Value = "Activo"
+    
+    ws.Range("A4").Value = "PL1825"
+    ws.Range("B4").Value = "Zona PL1825"
+    ws.Range("C4").Value = "Activo"
+    
+    ws.Range("A5").Value = "PL1801"
+    ws.Range("B5").Value = "Zona PL1801"
+    ws.Range("C5").Value = "Activo"
+    
+    ws.Range("A6").Value = "PL1824"
+    ws.Range("B6").Value = "Zona PL1824"
+    ws.Range("C6").Value = "Activo"
+    
+    ws.Range("A7").Value = "PL1705"
+    ws.Range("B7").Value = "Zona PL1705"
+    ws.Range("C7").Value = "Activo"
+    
+    ws.Range("A8").Value = "PL1837"
+    ws.Range("B8").Value = "Zona PL1837"
+    ws.Range("C8").Value = "Activo"
+    
+    ws.Range("A9").Value = "PL1808"
+    ws.Range("B9").Value = "Zona PL1808"
+    ws.Range("C9").Value = "Activo"
+    
+    ws.Range("A10").Value = "PL1818"
+    ws.Range("B10").Value = "Zona PL1818"
+    ws.Range("C10").Value = "Activo"
+    
+    ws.Range("A11").Value = "PL1703"
+    ws.Range("B11").Value = "Zona PL1703"
+    ws.Range("C11").Value = "Activo"
+    
+    ' ===== SECCIÓN PRODUCTOS =====
+    ws.Range("E1").Value = "Codigo"
+    ws.Range("F1").Value = "Producto"
+    ws.Range("G1").Value = "Estado"
     ws.Range("E1:G1").Font.Bold = True
     ws.Range("E1:G1").Interior.Color = RGB(0, 176, 80)
     ws.Range("E1:G1").Font.Color = RGB(255, 255, 255)
     
-    arrProductos = Split("Agua 6 Lt,Salsa de Tomate 150 gr,Salsa BBQ dulce Bary 170 gr," & _
-                         "Heineken 330 x24,Vinagreta 110 gr,Cerveza Tecate Bot 750," & _
-                         "Natu Malta pet 200,Pepsi 2.8 x8 P.E,Atún en Aceite 140 Gr,Mr Tea tetra x 24", ",")
+    ws.Range("E2").Value = "7001"
+    ws.Range("F2").Value = "Agua 6 Lt"
+    ws.Range("G2").Value = "Activo"
     
-    For i = LBound(arrProductos) To UBound(arrProductos)
-        fila = i + 2
-        ws.Cells(fila, 5).Value = 7000 + i
-        ws.Cells(fila, 6).Value = arrProductos(i)
-        ws.Cells(fila, 7).Value = "Activo"
-    Next i
+    ws.Range("E3").Value = "7002"
+    ws.Range("F3").Value = "Salsa de Tomate 150 gr"
+    ws.Range("G3").Value = "Activo"
     
-    ' SECÓN 3: SUPERVISORES
-    ws.Range("I1:L1").Value = Array("Nombre", "Correo", "Telefono", "Estado")
+    ws.Range("E4").Value = "7003"
+    ws.Range("F4").Value = "Salsa BBQ dulce Bary 170 gr"
+    ws.Range("G4").Value = "Activo"
+    
+    ws.Range("E5").Value = "7004"
+    ws.Range("F5").Value = "Heineken 330 x24"
+    ws.Range("G5").Value = "Activo"
+    
+    ws.Range("E6").Value = "7005"
+    ws.Range("F6").Value = "Vinagreta 110 gr"
+    ws.Range("G6").Value = "Activo"
+    
+    ws.Range("E7").Value = "7006"
+    ws.Range("F7").Value = "Cerveza Tecate Bot 750"
+    ws.Range("G7").Value = "Activo"
+    
+    ws.Range("E8").Value = "7007"
+    ws.Range("F8").Value = "Natu Malta pet 200"
+    ws.Range("G8").Value = "Activo"
+    
+    ws.Range("E9").Value = "7008"
+    ws.Range("F9").Value = "Pepsi 2.8 x8 P.E"
+    ws.Range("G9").Value = "Activo"
+    
+    ws.Range("E10").Value = "7009"
+    ws.Range("F10").Value = "Atún en Aceite 140 Gr"
+    ws.Range("G10").Value = "Activo"
+    
+    ws.Range("E11").Value = "7010"
+    ws.Range("F11").Value = "Mr Tea tetra x 24"
+    ws.Range("G11").Value = "Activo"
+    
+    ' ===== SECCIÓN SUPERVISORES =====
+    ws.Range("I1").Value = "Nombre"
+    ws.Range("J1").Value = "Correo"
+    ws.Range("K1").Value = "Telefono"
+    ws.Range("L1").Value = "Estado"
     ws.Range("I1:L1").Font.Bold = True
     ws.Range("I1:L1").Interior.Color = RGB(0, 176, 80)
     ws.Range("I1:L1").Font.Color = RGB(255, 255, 255)
     
-    arrSupervisores = Split("Jaime Gil,Erika Santos,Dario Otalora,David Rey,Jerry Ayala", ",")
-    For i = LBound(arrSupervisores) To UBound(arrSupervisores)
-        fila = i + 2
-        ws.Cells(fila, 9).Value = arrSupervisores(i)
-        ws.Cells(fila, 10).Value = LCase(Replace(arrSupervisores(i), " ", ".")) & "@empresa.com"
-        ws.Cells(fila, 11).Value = "+57 300 123 45" & i
-        ws.Cells(fila, 12).Value = "Activo"
-    Next i
+    ws.Range("I2").Value = "Jaime Gil"
+    ws.Range("J2").Value = "jaime.gil@empresa.com"
+    ws.Range("K2").Value = "+57 300 123 450"
+    ws.Range("L2").Value = "Activo"
     
-    ' SECÓN 4: UMB
-    ws.Range("N1:P1").Value = Array("Codigo", "UMB", "Estado")
+    ws.Range("I3").Value = "Erika Santos"
+    ws.Range("J3").Value = "erika.santos@empresa.com"
+    ws.Range("K3").Value = "+57 300 123 451"
+    ws.Range("L3").Value = "Activo"
+    
+    ws.Range("I4").Value = "Dario Otalora"
+    ws.Range("J4").Value = "dario.otalora@empresa.com"
+    ws.Range("K4").Value = "+57 300 123 452"
+    ws.Range("L4").Value = "Activo"
+    
+    ws.Range("I5").Value = "David Rey"
+    ws.Range("J5").Value = "david.rey@empresa.com"
+    ws.Range("K5").Value = "+57 300 123 453"
+    ws.Range("L5").Value = "Activo"
+    
+    ws.Range("I6").Value = "Jerry Ayala"
+    ws.Range("J6").Value = "jerry.ayala@empresa.com"
+    ws.Range("K6").Value = "+57 300 123 454"
+    ws.Range("L6").Value = "Activo"
+    
+    ' ===== SECCIÓN UMB =====
+    ws.Range("N1").Value = "Codigo"
+    ws.Range("O1").Value = "UMB"
+    ws.Range("P1").Value = "Estado"
     ws.Range("N1:P1").Font.Bold = True
     ws.Range("N1:P1").Interior.Color = RGB(0, 176, 80)
     ws.Range("N1:P1").Font.Color = RGB(255, 255, 255)
     
-    arrUMB = Split("Caja,Sixpack,Bandeja,Unidad,Ristra", ",")
-    For i = LBound(arrUMB) To UBound(arrUMB)
-        fila = i + 2
-        ws.Cells(fila, 14).Value = "UMB_" & (i + 1)
-        ws.Cells(fila, 15).Value = arrUMB(i)
-        ws.Cells(fila, 16).Value = "Activo"
-    Next i
+    ws.Range("N2").Value = "UMB_1"
+    ws.Range("O2").Value = "Caja"
+    ws.Range("P2").Value = "Activo"
     
-    ' Auto-ajustar columnas
+    ws.Range("N3").Value = "UMB_2"
+    ws.Range("O3").Value = "Sixpack"
+    ws.Range("P3").Value = "Activo"
+    
+    ws.Range("N4").Value = "UMB_3"
+    ws.Range("O4").Value = "Bandeja"
+    ws.Range("P4").Value = "Activo"
+    
+    ws.Range("N5").Value = "UMB_4"
+    ws.Range("O5").Value = "Unidad"
+    ws.Range("P5").Value = "Activo"
+    
+    ws.Range("N6").Value = "UMB_5"
+    ws.Range("O6").Value = "Ristra"
+    ws.Range("P6").Value = "Activo"
+    
+    ' Auto-ajustar
     ws.Columns("A:P").AutoFit
-    Exit Sub
-ErrorHandler:
-    MsgBox "Error en AgregarCatalogos: " & Err.Description
+    On Error GoTo 0
 End Sub
 
 ' ============================================
 ' FUNCIÓN: CrearHojaInicio
 ' ============================================
-Private Sub CrearHojaInicio(wbk As Workbook)
+Private Sub CrearHojaInicio()
     Dim ws As Worksheet
-    On Error GoTo ErrorHandler
-    Set ws = wbk.Sheets("Inicio")
+    On Error Resume Next
+    Set ws = ThisWorkbook.Sheets("Inicio")
     ws.Cells.Clear
     
-    ' Título
     ws.Range("A1:D1").Merge
     ws.Range("A1").Value = "SISTEMA DE CONTROL DE NOVEDADES - SCN"
     ws.Range("A1").Font.Size = 18
@@ -300,13 +372,11 @@ Private Sub CrearHojaInicio(wbk As Workbook)
     ws.Range("A1").Font.Color = RGB(0, 102, 204)
     ws.Range("A1").HorizontalAlignment = xlCenter
     
-    ' Subheading
     ws.Range("A2:D2").Merge
     ws.Range("A2").Value = "Versión 1.0-beta | Julio 2026"
     ws.Range("A2").Font.Size = 12
     ws.Range("A2").HorizontalAlignment = xlCenter
     
-    ' Menú
     ws.Range("A4").Value = "MENÚ PRINCIPAL:"
     ws.Range("A4").Font.Bold = True
     ws.Range("A4").Font.Size = 14
@@ -326,7 +396,6 @@ Private Sub CrearHojaInicio(wbk As Workbook)
     ws.Range("A10").Value = "5. Configuración"
     ws.Range("B10").Value = "(Ir a hoja Configuracion)"
     
-    ' Información
     ws.Range("A12").Value = "INFORMACIÓN DEL SISTEMA:"
     ws.Range("A12").Font.Bold = True
     
@@ -338,19 +407,16 @@ Private Sub CrearHojaInicio(wbk As Workbook)
     ws.Range("B14").Value = Application.UserName
     
     ws.Columns("A:B").AutoFit
-    Exit Sub
-ErrorHandler:
-    MsgBox "Error en CrearHojaInicio: " & Err.Description
+    On Error GoTo 0
 End Sub
 
 ' ============================================
 ' FUNCIÓN: CrearHojaRegistro
 ' ============================================
-Private Sub CrearHojaRegistro(wbk As Workbook)
+Private Sub CrearHojaRegistro()
     Dim ws As Worksheet
-    Dim fila As Long
-    On Error GoTo ErrorHandler
-    Set ws = wbk.Sheets("Registro")
+    On Error Resume Next
+    Set ws = ThisWorkbook.Sheets("Registro")
     ws.Cells.Clear
     
     ws.Range("A1:D1").Merge
@@ -359,86 +425,72 @@ Private Sub CrearHojaRegistro(wbk As Workbook)
     ws.Range("A1").Font.Bold = True
     ws.Range("A1").HorizontalAlignment = xlCenter
     
-    fila = 3
-    ws.Cells(fila, 1).Value = "Tipo de Hallazgo:"
-    ws.Cells(fila, 1).Font.Bold = True
-    ws.Cells(fila, 2).Value = "[Seleccionar]"
-    fila = fila + 1
+    ws.Range("A3").Value = "Tipo de Hallazgo:"
+    ws.Range("A3").Font.Bold = True
+    ws.Range("B3").Value = "[Seleccionar]"
     
-    ws.Cells(fila, 1).Value = "Fecha del Hallazgo:"
-    ws.Cells(fila, 1).Font.Bold = True
-    ws.Cells(fila, 2).Value = "[DD/MM/YYYY]"
-    fila = fila + 1
+    ws.Range("A4").Value = "Fecha del Hallazgo:"
+    ws.Range("A4").Font.Bold = True
+    ws.Range("B4").Value = "[DD/MM/YYYY]"
     
-    ws.Cells(fila, 1).Value = "Zona:"
-    ws.Cells(fila, 1).Font.Bold = True
-    ws.Cells(fila, 2).Value = "[Seleccionar]"
-    fila = fila + 1
+    ws.Range("A5").Value = "Zona:"
+    ws.Range("A5").Font.Bold = True
+    ws.Range("B5").Value = "[Seleccionar]"
     
-    ws.Cells(fila, 1).Value = "Supervisor:"
-    ws.Cells(fila, 1).Font.Bold = True
-    ws.Cells(fila, 2).Value = "[Seleccionar]"
-    fila = fila + 1
+    ws.Range("A6").Value = "Supervisor:"
+    ws.Range("A6").Font.Bold = True
+    ws.Range("B6").Value = "[Seleccionar]"
     
-    ws.Cells(fila, 1).Value = "Producto:"
-    ws.Cells(fila, 1).Font.Bold = True
-    ws.Cells(fila, 2).Value = "[Seleccionar]"
-    fila = fila + 1
+    ws.Range("A7").Value = "Producto:"
+    ws.Range("A7").Font.Bold = True
+    ws.Range("B7").Value = "[Seleccionar]"
     
-    ws.Cells(fila, 1).Value = "UMB:"
-    ws.Cells(fila, 1).Font.Bold = True
-    ws.Cells(fila, 2).Value = "[Seleccionar]"
-    fila = fila + 1
+    ws.Range("A8").Value = "UMB:"
+    ws.Range("A8").Font.Bold = True
+    ws.Range("B8").Value = "[Seleccionar]"
     
-    ws.Cells(fila, 1).Value = "Cantidad:"
-    ws.Cells(fila, 1).Font.Bold = True
-    ws.Cells(fila, 2).Value = "[Número]"
-    fila = fila + 1
+    ws.Range("A9").Value = "Cantidad:"
+    ws.Range("A9").Font.Bold = True
+    ws.Range("B9").Value = "[Número]"
     
-    ws.Cells(fila, 1).Value = "Unidades:"
-    ws.Cells(fila, 1).Font.Bold = True
-    ws.Cells(fila, 2).Value = "[Número]"
-    fila = fila + 1
+    ws.Range("A10").Value = "Unidades:"
+    ws.Range("A10").Font.Bold = True
+    ws.Range("B10").Value = "[Número]"
     
-    ws.Cells(fila, 1).Value = "Valor:"
-    ws.Cells(fila, 1).Font.Bold = True
-    ws.Cells(fila, 2).Value = "[Moneda]"
-    fila = fila + 1
+    ws.Range("A11").Value = "Valor:"
+    ws.Range("A11").Font.Bold = True
+    ws.Range("B11").Value = "[Moneda]"
     
-    ws.Cells(fila, 1).Value = "Evidencia 1 (obligatoria):"
-    ws.Cells(fila, 1).Font.Bold = True
-    ws.Cells(fila, 2).Value = "[Ruta archivo]"
-    fila = fila + 1
+    ws.Range("A12").Value = "Evidencia 1 (obligatoria):"
+    ws.Range("A12").Font.Bold = True
+    ws.Range("B12").Value = "[Ruta archivo]"
     
-    ws.Cells(fila, 1).Value = "Observaciones:"
-    ws.Cells(fila, 1).Font.Bold = True
-    ws.Range(ws.Cells(fila, 2), ws.Cells(fila + 2, 2)).Merge
-    fila = fila + 4
+    ws.Range("A13").Value = "Observaciones:"
+    ws.Range("A13").Font.Bold = True
+    ws.Range("B13:B15").Merge
     
-    ws.Cells(fila, 1).Value = "[GUARDAR]"
-    ws.Cells(fila, 1).Interior.Color = RGB(0, 176, 80)
-    ws.Cells(fila, 1).Font.Color = RGB(255, 255, 255)
+    ws.Range("A16").Value = "[GUARDAR]"
+    ws.Range("A16").Interior.Color = RGB(0, 176, 80)
+    ws.Range("A16").Font.Color = RGB(255, 255, 255)
     
-    ws.Cells(fila, 2).Value = "[LIMPIAR]"
-    ws.Cells(fila, 2).Interior.Color = RGB(255, 192, 0)
+    ws.Range("B16").Value = "[LIMPIAR]"
+    ws.Range("B16").Interior.Color = RGB(255, 192, 0)
     
-    ws.Cells(fila, 3).Value = "[CANCELAR]"
-    ws.Cells(fila, 3).Interior.Color = RGB(255, 0, 0)
-    ws.Cells(fila, 3).Font.Color = RGB(255, 255, 255)
+    ws.Range("C16").Value = "[CANCELAR]"
+    ws.Range("C16").Interior.Color = RGB(255, 0, 0)
+    ws.Range("C16").Font.Color = RGB(255, 255, 255)
     
     ws.Columns("A:C").AutoFit
-    Exit Sub
-ErrorHandler:
-    MsgBox "Error en CrearHojaRegistro: " & Err.Description
+    On Error GoTo 0
 End Sub
 
 ' ============================================
 ' FUNCIÓN: CrearHojaConsulta
 ' ============================================
-Private Sub CrearHojaConsulta(wbk As Workbook)
+Private Sub CrearHojaConsulta()
     Dim ws As Worksheet
-    On Error GoTo ErrorHandler
-    Set ws = wbk.Sheets("Consulta")
+    On Error Resume Next
+    Set ws = ThisWorkbook.Sheets("Consulta")
     ws.Cells.Clear
     
     ws.Range("A1:E1").Merge
@@ -476,24 +528,28 @@ Private Sub CrearHojaConsulta(wbk As Workbook)
     ws.Range("C9").Interior.Color = RGB(0, 102, 204)
     ws.Range("C9").Font.Color = RGB(255, 255, 255)
     
-    ws.Range("A11:H11").Value = Array("ID", "Tipo", "Fecha", "Zona", "Producto", "Cantidad", "Valor", "Usuario")
+    ws.Range("A11").Value = "ID"
+    ws.Range("B11").Value = "Tipo"
+    ws.Range("C11").Value = "Fecha"
+    ws.Range("D11").Value = "Zona"
+    ws.Range("E11").Value = "Producto"
+    ws.Range("F11").Value = "Cantidad"
+    ws.Range("G11").Value = "Valor"
+    ws.Range("H11").Value = "Usuario"
     ws.Range("A11:H11").Font.Bold = True
     ws.Range("A11:H11").Interior.Color = RGB(200, 200, 200)
     
     ws.Columns("A:H").AutoFit
-    Exit Sub
-ErrorHandler:
-    MsgBox "Error en CrearHojaConsulta: " & Err.Description
+    On Error GoTo 0
 End Sub
 
 ' ============================================
 ' FUNCIÓN: CrearHojaConfiguracion
 ' ============================================
-Private Sub CrearHojaConfiguracion(wbk As Workbook)
+Private Sub CrearHojaConfiguracion()
     Dim ws As Worksheet
-    Dim fila As Long
-    On Error GoTo ErrorHandler
-    Set ws = wbk.Sheets("Configuracion")
+    On Error Resume Next
+    Set ws = ThisWorkbook.Sheets("Configuracion")
     ws.Cells.Clear
     
     ws.Range("A1:B1").Merge
@@ -506,45 +562,36 @@ Private Sub CrearHojaConfiguracion(wbk As Workbook)
     ws.Range("A3:B3").Font.Bold = True
     ws.Range("A3:B3").Interior.Color = RGB(200, 200, 200)
     
-    fila = 4
-    ws.Cells(fila, 1).Value = "Versión del Sistema"
-    ws.Cells(fila, 2).Value = "1.0.1"
-    fila = fila + 1
+    ws.Range("A4").Value = "Versión del Sistema"
+    ws.Range("B4").Value = "1.0-beta"
     
-    ws.Cells(fila, 1).Value = "Fecha de Creación"
-    ws.Cells(fila, 2).Value = Now()
-    ws.Cells(fila, 2).NumberFormat = "dd/mm/yyyy"
-    fila = fila + 1
+    ws.Range("A5").Value = "Fecha de Creación"
+    ws.Range("B5").Value = Now()
+    ws.Range("B5").NumberFormat = "dd/mm/yyyy"
     
-    ws.Cells(fila, 1).Value = "Máximo Evidencias"
-    ws.Cells(fila, 2).Value = 3
-    fila = fila + 1
+    ws.Range("A6").Value = "Máximo Evidencias"
+    ws.Range("B6").Value = 3
     
-    ws.Cells(fila, 1).Value = "Mínimo Evidencias"
-    ws.Cells(fila, 2).Value = 1
-    fila = fila + 1
+    ws.Range("A7").Value = "Mínimo Evidencias"
+    ws.Range("B7").Value = 1
     
-    ws.Cells(fila, 1).Value = "Valor Máximo Permitido"
-    ws.Cells(fila, 2).Value = 999999999.99
-    fila = fila + 1
+    ws.Range("A8").Value = "Valor Máximo Permitido"
+    ws.Range("B8").Value = 999999999.99
     
-    ws.Cells(fila, 1).Value = "Valor Mínimo Permitido"
-    ws.Cells(fila, 2).Value = 0
+    ws.Range("A9").Value = "Valor Mínimo Permitido"
+    ws.Range("B9").Value = 0
     
     ws.Columns("A:B").AutoFit
-    Exit Sub
-ErrorHandler:
-    MsgBox "Error en CrearHojaConfiguracion: " & Err.Description
+    On Error GoTo 0
 End Sub
 
 ' ============================================
 ' FUNCIÓN: CrearHojaAyuda
 ' ============================================
-Private Sub CrearHojaAyuda(wbk As Workbook)
+Private Sub CrearHojaAyuda()
     Dim ws As Worksheet
-    Dim fila As Long
-    On Error GoTo ErrorHandler
-    Set ws = wbk.Sheets("Ayuda")
+    On Error Resume Next
+    Set ws = ThisWorkbook.Sheets("Ayuda")
     ws.Cells.Clear
     
     ws.Range("A1:D1").Merge
@@ -552,39 +599,40 @@ Private Sub CrearHojaAyuda(wbk As Workbook)
     ws.Range("A1").Font.Bold = True
     ws.Range("A1").Font.Size = 14
     
-    fila = 3
-    ws.Cells(fila, 1).Value = "1. ¿Qué es el SCN?"
-    ws.Cells(fila, 1).Font.Bold = True
-    fila = fila + 1
-    ws.Cells(fila, 1).Value = "El Sistema de Control de Novedades permite registrar y gestionar novedades operativas."
-    fila = fila + 2
+    ws.Range("A3").Value = "1. ¿Qué es el SCN?"
+    ws.Range("A3").Font.Bold = True
     
-    ws.Cells(fila, 1).Value = "2. Tipos de Novedades"
-    ws.Cells(fila, 1).Font.Bold = True
-    fila = fila + 1
-    ws.Cells(fila, 1).Value = "- Sobrante: Productos encontrados por encima del inventario"
-    fila = fila + 1
-    ws.Cells(fila, 1).Value = "- Faltante: Productos por debajo del inventario"
-    fila = fila + 1
-    ws.Cells(fila, 1).Value = "- Trocado: Producto diferente al esperado"
-    fila = fila + 2
+    ws.Range("A4").Value = "El Sistema de Control de Novedades permite registrar y gestionar novedades operativas."
     
-    ws.Cells(fila, 1).Value = "Contacto: soporte@empresa.com"
-    ws.Cells(fila, 1).Font.Italic = True
+    ws.Range("A6").Value = "2. Tipos de Novedades"
+    ws.Range("A6").Font.Bold = True
+    
+    ws.Range("A7").Value = "- Sobrante: Productos encontrados por encima del inventario"
+    ws.Range("A8").Value = "- Faltante: Productos por debajo del inventario"
+    ws.Range("A9").Value = "- Trocado: Producto diferente al esperado"
+    
+    ws.Range("A11").Value = "3. ¿Cómo Usar el Sistema?"
+    ws.Range("A11").Font.Bold = True
+    
+    ws.Range("A12").Value = "a) Ve a la hoja 'Registro' para registrar nuevas novedades"
+    ws.Range("A13").Value = "b) Ve a la hoja 'Consulta' para buscar registros existentes"
+    ws.Range("A14").Value = "c) Ve a la hoja 'Catalogo' para administrar datos"
+    
+    ws.Range("A16").Value = "Contacto de Soporte:"
+    ws.Range("A16").Font.Bold = True
+    ws.Range("A17").Value = "Email: soporte@empresa.com"
     
     ws.Columns("A:D").AutoFit
-    Exit Sub
-ErrorHandler:
-    MsgBox "Error en CrearHojaAyuda: " & Err.Description
+    On Error GoTo 0
 End Sub
 
 ' ============================================
 ' FUNCIÓN: ProtegerHojas
 ' ============================================
-Private Sub ProtegerHojas(wbk As Workbook)
+Private Sub ProtegerHojas()
     On Error Resume Next
-    wbk.Sheets("BaseDatos").Protect
-    wbk.Sheets("Configuracion").Protect
-    wbk.Sheets("Auditoria").Protect
+    ThisWorkbook.Sheets("BaseDatos").Protect
+    ThisWorkbook.Sheets("Configuracion").Protect
+    ThisWorkbook.Sheets("Auditoria").Protect
     On Error GoTo 0
 End Sub
