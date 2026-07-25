@@ -1,0 +1,6 @@
+ID,CODIGO_UMB,NOMBRE_UMB,DESCRIPCION,ESTADO
+1,CAJA,Caja,Unidad de medida - Caja de productos,Activo
+2,SIXPACK,Sixpack,Unidad de medida - Pack de 6 unidades,Activo
+3,BANDEJA,Bandeja,Unidad de medida - Bandeja de productos,Activo
+4,UNIDAD,Unidad,Unidad de medida - Unidad individual,Activo
+5,RISTRA,Ristra,Unidad de medida - Ristra de productos enlazados,Activo
